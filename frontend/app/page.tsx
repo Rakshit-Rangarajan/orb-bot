@@ -1,12 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import { ChatbotWidget } from '@/components/chatbot-widget'
 import {
   BookOpen, Copy, Check, Sparkles, Zap, Shield, Puzzle,
   Database, MessageSquare, ToggleLeft, ToggleRight, ChevronRight,
-  Code, Terminal, Globe,
+  Code, Terminal,
 } from 'lucide-react'
 
 /* ══════════════ Design tokens ══════════════ */
@@ -194,43 +194,38 @@ export default function Home() {
   const [usePinecone,   setUsePinecone]   = useState(false)
   const [pineconeIndex, setPineconeIndex] = useState('')
   const [pineconeNS,    setPineconeNS]    = useState('default')
-  const [activeTab,     setActiveTab]     = useState<'script' | 'iframe' | 'react'>('script')
+  const [activeTab,     setActiveTab]     = useState<'script' | 'react'>('script')
   const [previewOpen,   setPreviewOpen]   = useState(false)
+  const [scriptSource, setScriptSource] = useState('/chatbot-embed.js')
+  useEffect(() => {
+    setScriptSource(new URL('/chatbot-embed.js', window.location.origin).href)
+  }, [])
 
-  const pcLines = usePinecone && pineconeIndex
-    ? `\n    pineconeEnabled: true,\n    pineconeIndexName: "${pineconeIndex}",\n    pineconeNamespace: "${pineconeNS}",`
-    : ''
-
-  const scriptCode = `<script>
-  window.OrbConfig = {
-    botName: "${botName}",
-    greeting: "${greeting.replace(/"/g, '\\"')}",
-    primaryColor: "${color}",
-    position: "${position}",${systemPrompt ? `\n    systemPrompt: "${systemPrompt.replace(/"/g, '\\"')}",` : ''}${pcLines}
+  const config = {
+    botName,
+    greeting,
+    primaryColor: color,
+    position,
+    ...(systemPrompt ? { systemPrompt } : {}),
+    ...(usePinecone && pineconeIndex ? {
+      pineconeEnabled: true,
+      pineconeIndexName: pineconeIndex,
+      pineconeNamespace: pineconeNS,
+    } : {}),
   }
+  const serialized = JSON.stringify(config, null, 2).replace(/</g, '\\u003c')
+  const scriptCode = `<script>
+  window.OrbConfig = ${serialized}
 </script>
-<script src="https://js.puter.com/v2/"></script>
-<script src="https://your-domain.com/chatbot-embed.js"></script>`
-
-  const iframeCode = `<iframe
-  src="https://your-domain.com/embed?name=${encodeURIComponent(botName)}&color=${encodeURIComponent(color)}&pos=${position}${usePinecone && pineconeIndex ? `&pcIndex=${encodeURIComponent(pineconeIndex)}&pcNS=${encodeURIComponent(pineconeNS)}` : ''}"
-  style="position:fixed;${position === 'bottom-right' ? 'right' : 'left'}:0;bottom:0;width:420px;height:650px;border:none;z-index:9999;"
-></iframe>`
+<script defer src="${scriptSource}"></script>`
 
   const reactCode = `import { ChatbotWidget } from '@/components/chatbot-widget'
 
 export default function Page() {
-  return (
-    <>
-      <ChatbotWidget
-        botName="${botName}"
-        position="${position}"${systemPrompt ? `\n        systemPrompt="${systemPrompt.replace(/"/g, '\\"')}"` : ''}${usePinecone && pineconeIndex ? `\n        pineconeEnabled={true}\n        pineconeIndexName="${pineconeIndex}"\n        pineconeNamespace="${pineconeNS}"` : ''}
-      />
-    </>
-  )
+  return <ChatbotWidget {...${JSON.stringify(config, null, 2)}} />
 }`
 
-  const tabCode = activeTab === 'script' ? scriptCode : activeTab === 'iframe' ? iframeCode : reactCode
+  const tabCode = activeTab === 'script' ? scriptCode : reactCode
 
   return (
     <div style={{ minHeight: '100vh', background: T.bg, fontFamily: "'Inter', sans-serif", color: T.text }}>
@@ -273,7 +268,7 @@ export default function Page() {
         <section style={{ paddingTop: 72, paddingBottom: 60, maxWidth: 600, textAlign: 'center', margin: '0 auto' }}>
           <div style={{ ...row, justifyContent: 'center', gap: 8, marginBottom: 24, display: 'inline-flex', padding: '5px 12px', borderRadius: 999, background: '#9333ea12', border: `1px solid ${T.border2}` }}>
             <Sparkles size={12} color={T.purpleL} />
-            <span style={{ fontSize: 12, fontWeight: 600, color: T.purpleL }}>Puter.js · Pinecone RAG · No API key required</span>
+            <span style={{ fontSize: 12, fontWeight: 600, color: T.purpleL }}>Puter.js · Optional Pinecone retrieval</span>
           </div>
 
           <h1 style={{ fontSize: 'clamp(2.2rem, 5vw, 3.4rem)', fontWeight: 700, lineHeight: 1.1, letterSpacing: '-.03em', color: T.text, marginBottom: 20 }}>
@@ -312,7 +307,7 @@ export default function Page() {
 
           {/* Added justifyContent: 'center' to the feature tags container */}
           <div style={{ ...wrap, justifyContent: 'center', gap: 8 }}>
-            {[{ l: 'No API key', c: T.purpleL }, { l: 'Pinecone RAG', c: T.green }, { l: 'iFrame embed', c: T.blue }, { l: 'Markdown chat', c: T.amber }].map(({ l, c }) => (
+            {[{ l: 'Puter.js chat', c: T.purpleL }, { l: 'Pinecone RAG', c: T.green }, { l: 'Script embed', c: T.blue }, { l: 'Markdown chat', c: T.amber }].map(({ l, c }) => (
               <span key={l} style={{ fontSize: 11, fontWeight: 600, padding: '4px 10px', borderRadius: 999, background: c + '12', border: `1px solid ${c}28`, color: c }}>{l}</span>
             ))}
           </div>
@@ -342,7 +337,7 @@ export default function Page() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 12 }}>
             {[
               { n: '01', t: 'Load Puter.js', code: '<script src="https://js.puter.com/v2/"></script>',                            nc: T.purpleL },
-              { n: '02', t: 'Add Orb',       code: '<script src="https://your-domain.com/chatbot-embed.js"></script>',            nc: T.green   },
+              { n: '02', t: 'Add Orb',       code: '<script src="/chatbot-embed.js"></script>',            nc: T.green   },
               { n: '03', t: '✓ Done',        code: 'Live AI chat — zero configuration needed',                                    nc: T.blue    },
             ].map(({ n, t, code, nc }) => (
               <div key={n} style={card}>
@@ -454,7 +449,6 @@ export default function Page() {
                 <div style={{ ...row, borderBottom: `1px solid ${T.border}` }}>
                   {([
                     { k: 'script' as const, l: 'Script',  I: Terminal },
-                    { k: 'iframe' as const, l: 'iFrame',  I: Globe    },
                     { k: 'react'  as const, l: 'React',   I: Code     },
                   ]).map(({ k, l, I }) => (
                     <button key={k} onClick={() => setActiveTab(k)}
@@ -467,7 +461,6 @@ export default function Page() {
                   <div style={{ ...row, gap: 8, marginBottom: 8 }}>
                     <p style={{ fontSize: 11, color: T.text2 }}>
                       {activeTab === 'script' && 'Paste before </body> on any HTML page.'}
-                      {activeTab === 'iframe'  && 'Works in any environment, including no-script.'}
                       {activeTab === 'react'   && 'Import directly into your React / Next.js app.'}
                     </p>
                     {usePinecone && pineconeIndex && (
@@ -592,7 +585,7 @@ export default function Page() {
       </footer>
 
       <ChatbotWidget
-        botName={botName} greeting={greeting} position={position}
+        botName={botName} greeting={greeting} position={position} primaryColor={color}
         systemPrompt={systemPrompt || undefined}
         pineconeEnabled={usePinecone}
         pineconeIndexName={pineconeIndex || undefined}

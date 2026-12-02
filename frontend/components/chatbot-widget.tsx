@@ -12,6 +12,7 @@ declare global {
 }
 interface OrbConfigType {
   botName?: string
+  primaryColor?: string
   greeting?: string
   position?: 'bottom-right' | 'bottom-left'
   systemPrompt?: string
@@ -21,6 +22,7 @@ interface OrbConfigType {
 }
 export interface ChatbotWidgetProps {
   botName?: string
+  primaryColor?: string
   greeting?: string
   position?: 'bottom-right' | 'bottom-left'
   systemPrompt?: string
@@ -41,13 +43,13 @@ function escHtml(t: string) {
   return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
 }
 function inlineMd(t: string): string {
-  return t
-    .replace(/`([^`\n]+)`/g, (_,c) => `<code class="ic">${escHtml(c)}</code>`)
+  return escHtml(t)
+    .replace(/`([^`\n]+)`/g, '<code class="ic">$1</code>')
     .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/__(.+?)__/g, '<strong>$1</strong>')
     .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
-    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+    .replace(/\[([^<>\n]+?)\]\((https?:\/\/[^\s<>"']+?)\)/gi, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
 }
 function renderMd(raw: string): string {
   return raw.split(/\n{2,}/).map(block => {
@@ -60,7 +62,7 @@ function renderMd(raw: string): string {
         return `<pre class="cb">${lang ? `<span class="cl">${lang}</span>` : ''}<code>${code}</code></pre>`
       }
     }
-    if (/^#{1,3} /.test(t)) return t
+    if (/^#{1,3} /.test(t)) return escHtml(t)
       .replace(/^### (.+)$/m,'<h3>$1</h3>')
       .replace(/^## (.+)$/m,'<h2>$1</h2>')
       .replace(/^# (.+)$/m,'<h1>$1</h1>')
@@ -102,11 +104,12 @@ function buildPrompt(text: string, sys?: string, ctx?: string | null): string {
 
 /* ══════════════ Widget ══════════════ */
 export function ChatbotWidget({
-  botName: pN, greeting: pG, position: pP, systemPrompt: pS,
+  botName: pN, greeting: pG, position: pP, systemPrompt: pS, primaryColor: pC,
   pineconeEnabled: pPE, pineconeIndexName: pPI, pineconeNamespace: pPN,
 }: ChatbotWidgetProps = {}) {
   const cfg = typeof window !== 'undefined' ? (window.OrbConfig ?? {}) : {}
   const botName = pN ?? cfg.botName ?? 'Orb'
+  const color = pC ?? cfg.primaryColor ?? '#9333ea'
   const pos     = pP ?? cfg.position ?? 'bottom-right'
   const sysPr   = pS ?? cfg.systemPrompt
   const pcOn    = pPE ?? cfg.pineconeEnabled ?? false
@@ -177,8 +180,8 @@ export function ChatbotWidget({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          background: 'linear-gradient(135deg, #9333ea, #6d28d9)',
-          boxShadow: '0 4px 24px #9333ea50',
+          background: color,
+          boxShadow: `0 4px 24px ${color}50`,
           animation: 'orbPulse 2.8s ease-in-out infinite',
           transition: 'transform .2s, opacity .2s',
           transform: open ? 'scale(0)' : 'scale(1)',
@@ -196,7 +199,7 @@ export function ChatbotWidget({
           bottom: 20,
           [sideKey]: 20,
           zIndex: 50,
-          width: 'min(380px, calc(100vw - 24px))',
+          width: 'min(380px, calc(100vw - 40px))',
           height: 'min(600px, calc(100vh - 40px))',
           borderRadius: 18,
           display: 'flex',

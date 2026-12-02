@@ -16,12 +16,12 @@
  *     }
  *   </script>
  *   <script src="https://js.puter.com/v2/"></script>
- *   <script src="https://your-domain.com/chatbot-embed.js"></script>
+ *   <script src="./chatbot-embed.js"></script>
  */
 ;(function () {
   var cfg = window.OrbConfig || {}
   var botName       = cfg.botName       || 'Orb'
-  var primaryColor  = cfg.primaryColor  || '#9333ea'
+  var primaryColor  = /^#[0-9a-f]{6}$/i.test(cfg.primaryColor) ? cfg.primaryColor : '#9333ea'
   var position      = cfg.position      || 'bottom-right'
   var systemPrompt  = cfg.systemPrompt  || ''
   var pineconeEnabled   = cfg.pineconeEnabled   || false
@@ -29,8 +29,9 @@
   var pineconeNamespace = cfg.pineconeNamespace || 'default'
   var greeting      = cfg.greeting || ("Hi there! \uD83D\uDC4B I'm " + botName + (pineconeEnabled && pineconeIndexName ? '. I have access to a knowledge base for accurate answers.' : '. How can I help?'))
 
+  var customReply = typeof cfg.reply === 'function' ? cfg.reply : null
   // Inject Puter.js if not already present
-  if (!window.puter && !document.getElementById('puter-js')) {
+  if (!customReply && !window.puter && !document.getElementById('puter-js')) {
     var ps = document.createElement('script')
     ps.id = 'puter-js'; ps.src = 'https://js.puter.com/v2/'; ps.async = true
     document.head.appendChild(ps)
@@ -46,7 +47,7 @@
     '@keyframes orbPulse{0%,100%{box-shadow:0 0 0 0 ' + primaryColor + '40,0 8px 32px #00000080}50%{box-shadow:0 0 0 12px ' + primaryColor + '00,0 8px 32px #00000080}}',
     '.orb-btn{position:fixed;bottom:20px;' + side + ':20px;z-index:999998;width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,' + primaryColor + ',' + primaryColor + 'bb);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;animation:orbPulse 2.5s ease-in-out infinite;transition:all .3s}',
     '.orb-btn svg{width:24px;height:24px;color:#fff}',
-    '.orb-win{position:fixed;bottom:20px;' + side + ':20px;z-index:999999;width:min(390px,calc(100vw - 20px));height:min(620px,calc(100vh - 36px));border-radius:20px;background:#0c0a14;border:1px solid #3b1f6e;box-shadow:0 0 0 1px rgba(147,51,234,.1),0 32px 64px rgba(0,0,0,.9),0 0 100px rgba(124,58,237,.08);display:flex;flex-direction:column;overflow:hidden;animation:orbUp .25s cubic-bezier(.34,1.56,.64,1)}',
+    '.orb-win{position:fixed;bottom:20px;' + side + ':20px;z-index:999999;width:min(390px,calc(100vw - 40px));height:min(620px,calc(100vh - 36px));border-radius:20px;background:#0c0a14;border:1px solid #3b1f6e;box-shadow:0 0 0 1px rgba(147,51,234,.1),0 32px 64px rgba(0,0,0,.9),0 0 100px rgba(124,58,237,.08);display:flex;flex-direction:column;overflow:hidden;animation:orbUp .25s cubic-bezier(.34,1.56,.64,1)}',
     '.orb-hdr{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(135deg,#5b21b6,#4c1d95);border-bottom:1px solid rgba(109,40,217,.25)}',
     '.orb-hdr-left{display:flex;align-items:center;gap:10px}',
     '.orb-avatar{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}',
@@ -71,7 +72,7 @@
     '.orb-dot-bounce{width:6px;height:6px;border-radius:50%;background:#7c3aed}',
     '.orb-input-area{flex-shrink:0;padding:10px 12px;background:#0f0c1a;border-top:1px solid #2d1f5e}',
     '.orb-form{display:flex;gap:8px;align-items:center}',
-    '.orb-input{flex:1;background:#1a1330;border:1px solid #3b2d6e;border-radius:12px;padding:10px 14px;color:#e2d9f3;font-size:13px;font-family:inherit;outline:none;transition:border-color .2s}',
+    '.orb-input{flex:1;min-width:0;background:#1a1330;border:1px solid #3b2d6e;border-radius:12px;padding:10px 14px;color:#e2d9f3;font-size:13px;font-family:inherit;outline:none;transition:border-color .2s}',
     '.orb-input:focus{border-color:#7c3aed}',
     '.orb-send{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#9333ea,#6d28d9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .2s}',
     '.orb-send:disabled{opacity:.35;cursor:not-allowed}',
@@ -104,12 +105,12 @@
 
   /* ── Simple markdown renderer ── */
   function md(text) {
-    return text
+    return esc(text)
       .replace(/```[\s\S]*?```/g, function(m){
         var code = m.replace(/^```\w*\n?/, '').replace(/```$/, '')
-        return '<pre><code>' + esc(code.trim()) + '</code></pre>'
+        return '<pre><code>' + code.trim() + '</code></pre>'
       })
-      .replace(/`([^`\n]+)`/g, function(_,c){ return '<code>' + esc(c) + '</code>' })
+      .replace(/`([^`\n]+)`/g, '<code>$1</code>')
       .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
       .replace(/^### (.+)$/gm,'<h3>$1</h3>')
@@ -117,7 +118,7 @@
       .replace(/^# (.+)$/gm,  '<h1>$1</h1>')
       .replace(/^[-*] (.+)$/gm, '<li>$1</li>')
       .replace(/(<li>[\s\S]+?<\/li>)(\n(?!<li>)|$)/g, '<ul>$1</ul>$2')
-      .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank">$1</a>')
+      .replace(/\[([^<>\n]+?)\]\((https?:\/\/[^\s<>"']+?)\)/gi, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
       .split(/\n\n+/).map(function(b){
         var t = b.trim()
         if (!t) return ''
@@ -125,7 +126,7 @@
         return '<p>' + t.replace(/\n/g,'<br/>') + '</p>'
       }).join('\n')
   }
-  function esc(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') }
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;') }
 
   /* ── State ── */
   var open = false
@@ -134,9 +135,11 @@
 
   /* ── DOM ── */
   var btn = document.createElement('button')
+  btn.type = 'button'
   btn.className = 'orb-btn'
   btn.innerHTML = sparklesSVG
   btn.setAttribute('aria-label', 'Open ' + botName)
+  btn.setAttribute('aria-expanded', 'false')
 
   var win = document.createElement('div')
   win.className = 'orb-win'
@@ -146,10 +149,10 @@
       '<div class="orb-hdr-left">',
         '<div class="orb-avatar">' + sparklesSVG + '</div>',
         '<div>',
-          '<div class="orb-name">' + botName + '</div>',
+          '<div class="orb-name">' + esc(botName) + '</div>',
           '<div class="orb-status">',
             '<div class="orb-dot"></div>',
-            '<span class="orb-sub">' + (pineconeEnabled && pineconeIndexName ? 'RAG · ' + pineconeIndexName : 'Powered by Puter.js') + '</span>',
+            '<span class="orb-sub">' + (customReply ? 'Local reply handler' : pineconeEnabled && pineconeIndexName ? 'RAG · ' + esc(pineconeIndexName) : 'Powered by Puter.js') + '</span>',
           '</div>',
         '</div>',
       '</div>',
@@ -158,13 +161,13 @@
         '<button class="orb-close" aria-label="Close">' + closeSVG + '</button>',
       '</div>',
     '</div>',
-    '<div class="orb-msgs"></div>',
+    '<div class="orb-msgs" role="log" aria-label="Chat messages"></div>',
     '<div class="orb-input-area">',
       '<form class="orb-form">',
-        '<input class="orb-input" type="text" placeholder="Ask me anything…"/>',
-        '<button class="orb-send" type="submit">' + sendSVG + '</button>',
+        '<input class="orb-input" type="text" placeholder="Ask me anything…" aria-label="Message"/>',
+        '<button class="orb-send" type="submit" aria-label="Send message">' + sendSVG + '</button>',
       '</form>',
-      '<div class="orb-footer">' + (pineconeEnabled && pineconeIndexName ? 'RAG-enhanced · ' + pineconeIndexName : 'Puter.js AI · No API key needed') + '</div>',
+      '<div class="orb-footer">' + (customReply ? 'Local reply handler' : pineconeEnabled && pineconeIndexName ? 'RAG-enhanced · ' + esc(pineconeIndexName) : 'Puter.js AI') + '</div>',
     '</div>',
   ].join('')
 
@@ -213,12 +216,12 @@
     win.querySelector('input').disabled = true
     renderMsgs()
 
-    var context = await fetchContext(text)
-    var prompt = buildPrompt(text, context)
+    var context = customReply ? null : await fetchContext(text)
 
     try {
-      var resp = await window.puter.ai.chat(prompt)
-      var botText = (resp && resp.message && resp.message.content) || "Sorry, I didn't get a response."
+      var botText = customReply ? await customReply(text) :
+        (await window.puter.ai.chat(buildPrompt(text, context)))?.message?.content
+      if (typeof botText !== 'string' || !botText.trim()) botText = "Sorry, I didn't get a response."
       messages.push({ id: (Date.now()+1) + '', text: botText, sender: 'bot', usedPinecone: !!context })
     } catch(e) {
       messages.push({ id: (Date.now()+1) + '', text: 'Something went wrong. Please try again.', sender: 'bot' })
@@ -231,14 +234,20 @@
 
   btn.addEventListener('click', function(){
     open = true
+    btn.setAttribute('aria-expanded', 'true')
     win.style.display = 'flex'
     btn.style.display = 'none'
     win.querySelector('input').focus()
   })
   win.querySelector('.orb-close').addEventListener('click', function(){
     open = false
+    btn.setAttribute('aria-expanded', 'false')
     win.style.display = 'none'
     btn.style.display = 'flex'
+    btn.focus()
+  })
+  win.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') win.querySelector('.orb-close').click()
   })
   win.querySelector('form').addEventListener('submit', function(e){
     e.preventDefault()

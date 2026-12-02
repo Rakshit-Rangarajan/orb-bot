@@ -1,237 +1,62 @@
 <div align="center">
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:080612,100:9333ea&text=Orb&section=header&fontColor=ffffff&fontAlign=50&fontAlignY=38&animation=scaleIn&fontSize=72&stroke=000000&strokeWidth=1.5" />
-
-<br/>
-
-[![Live Demo](https://img.shields.io/badge/🔮%20Live%20Demo-Orb-9333ea?style=for-the-badge&logoColor=white)](https://your-domain.com)
-[![Docs](https://img.shields.io/badge/📄%20Docs-How%20to%20Use-7c3aed?style=for-the-badge&logoColor=white)](https://your-domain.com/docs/how-to-use)
-[![Pinecone](https://img.shields.io/badge/🌲%20Pinecone-RAG%20Training-000000?style=for-the-badge)](https://pinecone.io)
-
-<br/>
-
-> **A floating AI chat widget for any website — powered by Puter.js, trained by Pinecone, configured by the built-in Customizer.**
-
-<br/>
-
-![Next.js](https://img.shields.io/badge/Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)
-![React](https://img.shields.io/badge/React_19-20232A?style=flat-square&logo=react&logoColor=61DAFB)
-![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat-square&logo=typescript&logoColor=white)
-![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat-square&logo=tailwindcss&logoColor=white)
-![Puter.js](https://img.shields.io/badge/Puter.js-9333ea?style=flat-square&logoColor=white)
-![Pinecone](https://img.shields.io/badge/Pinecone-000000?style=flat-square&logoColor=white)
-
+  <img src="frontend/public/orb-mark.svg" alt="Orb's violet sparkle launcher" width="96">
+  <h1>Orb</h1>
+  <p><em>A floating chat widget for your website.</em></p>
+  <p><a href="https://github.com/Rakshit-Rangarajan/orb-bot/releases/tag/v0.1.0-widget.1"><strong>Get the widget preview</strong></a> · <a href="#embed-orb">Embed guide</a> · <a href="#run-the-customizer">Run the customizer</a></p>
 </div>
 
----
+## Try the widget
 
-## 📖 Overview
+Extract `orb-widget-preview.zip` and open `example/index.html`. On the fictional Northstar Books site, ask about opening hours or order collection. This uses the real widget with scripted replies in the browser. It works offline without an account.
 
-<div align="justify">
+![The Orb launcher opens over a sample bookshop page and returns an opening-hours reply](docs/media/widget.gif)
 
-**Orb** is a plug-and-play AI chat widget that floats on any website. Drop in two script tags and get real AI conversations instantly — no backend, no API key, no cost. Powered by [Puter.js](https://puter.com).
+[Desktop screenshot](docs/media/widget.png) · [Mobile screenshot](docs/media/widget-mobile.png)
 
-Want your bot to actually *know* your product? Toggle on **Pinecone RAG** in the built-in Customizer, enter your index name, and Orb will retrieve relevant document chunks before every response. The `/api/chat` route handles embedding (Ollama — local, no API key) and querying Pinecone server-side — nothing leaks to the browser.
+## Embed Orb
 
-The **Live Customizer** on the landing page generates ready-to-copy embed code (script tag, iFrame, or React component) with your exact configuration — including bot name, greeting, brand color, position, system prompt, and Pinecone settings.
-
-</div>
-
----
-
-## ✨ Features
-
-| Feature | Description |
-|---|---|
-| 🔮 **Floating Widget** | Animated chat bubble + window — works on any website |
-| 🤖 **Puter.js AI** | Real AI responses, zero API keys or billing |
-| 🌲 **Pinecone RAG Toggle** | Enable in the Customizer → enter index name → done |
-| 🎨 **Live Customizer** | Configure name, color, prompt, Pinecone → copy embed code |
-| 📋 **3 Embed Formats** | Script tag, iFrame, and React component generated live |
-| ✍️ **Rich Markdown** | Code blocks, bold, lists, headings — styled beautifully |
-| 🏷️ **RAG Attribution** | "Retrieved from knowledge base" badge on RAG responses |
-| 📱 **Fully Responsive** | Desktop, tablet, and mobile |
-
----
-
-## 🛠️ Tech Stack
-
-<details>
-<summary><b>🖥️ Frontend</b></summary>
-<br/>
-
-| Technology | Purpose |
-|---|---|
-| [Next.js 16](https://nextjs.org/) | React framework with App Router |
-| [React 19](https://react.dev/) | UI component library |
-| [TypeScript 5.7](https://www.typescriptlang.org/) | Type-safe development |
-| [Tailwind CSS 4](https://tailwindcss.com/) | Utility-first styling |
-| [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk) | UI typography |
-| [JetBrains Mono](https://www.jetbrains.com/lp/mono/) | Code font |
-
-</details>
-
-<details>
-<summary><b>🤖 AI & Data</b></summary>
-<br/>
-
-| Technology | Purpose |
-|---|---|
-| [Puter.js](https://puter.com) | AI responses — no API key needed |
-| [Pinecone](https://pinecone.io) | Vector DB for document RAG |
-| [Ollama](https://ollama.com/) | `nomic-embed-text` embeddings — local, free, no API key |
-
-</details>
-
-<details>
-<summary><b>⚙️ API Routes</b></summary>
-<br/>
-
-| Route | Purpose |
-|---|---|
-| `POST /api/chat` | Embeds query → queries Pinecone → returns context |
-| `POST /api/embed` | Server-side Ollama embedding (used by retrieval lib) |
-
-</details>
-
----
-
-## 🚀 Getting Started
-
-### 1 · Install & Run
-
-```bash
-git clone https://github.com/your-org/orb.git
-cd orb
-npm install
-npm run dev
-# → http://localhost:3000          (landing + customizer)
-# → http://localhost:3000/docs/how-to-use
-```
-
-### 2 · Environment Variables
-
-Create a `.env.local` file:
-
-```env
-# Required only if using Pinecone RAG
-PINECONE_API_KEY=your_pinecone_api_key
-PINECONE_INDEX=orb-knowledge
-OLLAMA_URL=http://localhost:11434     # or http://ollama:11434 in Docker
-```
-
-### 3 · Embed on Any Site
+Put `chatbot-embed.js` on your site. Add the configuration and a script tag before the end of your page.
 
 ```html
 <script>
   window.OrbConfig = {
-    botName: "Orb",
+    botName: "Northstar Books",
     greeting: "Hi! How can I help?",
-    primaryColor: "#9333ea",
-    position: "bottom-right",
-    // optional Pinecone RAG:
-    pineconeEnabled: true,
-    pineconeIndexName: "orb-knowledge",
-    pineconeNamespace: "default",
+    primaryColor: "#7c3aed",
+    position: "bottom-right"
   }
 </script>
-<script src="https://js.puter.com/v2/"></script>
-<script src="https://your-domain.com/chatbot-embed.js"></script>
+<script defer src="./chatbot-embed.js"></script>
 ```
 
----
+By default Orb loads the Puter.js browser SDK. Its sign-in, quotas, and user usage terms apply. To preview without services, supply a `reply(message)` handler as shown in the [sample configuration](frontend/public/example/example.js). Returned text supports a simple Markdown subset. [Puter.js chat reference](https://docs.puter.com/AI/chat/)
 
-## 🌲 Pinecone RAG
+## Run the customizer
 
-### Enable in the Customizer (easiest)
-
-1. Open the landing page → **Customizer** section
-2. Toggle **Pinecone RAG** on
-3. Enter your **Pinecone Index Name** (e.g. `orb-knowledge`)
-4. Copy the generated embed code — it includes all Pinecone config
-
-### Index your documents
-
-```bash
-pip install pinecone httpx python-dotenv
-python scripts/ingest.py docs/knowledge.txt
-python scripts/ingest.py docs/ --namespace faq
+```sh
+git clone https://github.com/Rakshit-Rangarajan/orb-bot.git
+cd orb-bot/frontend
+npm ci
+npm run dev
 ```
 
-### How it works at runtime
+Open `http://localhost:3000`. Style the launcher, edit the greeting, and copy a Script or React example. Open `/example/index.html` to check the widget on a clean sample page, or `/docs/how-to-use` for the integration guide. The React output uses the component from this repository.
 
-```
-User message
-  → POST /api/chat { message, pineconeIndexName, namespace }
-  → Embed with Ollama (nomic-embed-text) → Query Pinecone top-4 (cosine ≥ 0.55)
-  → Return context to client
-  → Build RAG prompt → window.puter.ai.chat(prompt)
-  → Response shown with "Retrieved from knowledge base" badge
-```
+## Where answers come from
 
----
-
-## 📂 Project Structure
-
-```
-orb/
-├── app/
-│   ├── page.tsx                   # Landing page + Customizer + Pinecone docs
-│   ├── api/
-│   │   ├── chat/route.ts          # Pinecone RAG: embed → query → return context
-│   │   └── embed/route.ts         # Standalone Ollama embedding endpoint
-│   ├── docs/how-to-use/page.tsx   # Full documentation
-│   ├── layout.tsx
-│   └── globals.css
-│
-├── components/
-│   └── chatbot-widget.tsx         # React widget with real Pinecone RAG
-│
-├── public/
-│   └── chatbot-embed.js           # Vanilla JS embed (also Pinecone-enabled)
-│
-├── scripts/
-│   └── ingest.py                  # Document ingestion → Pinecone
-│
-├── lib/
-│   └── pinecone-retrieval.ts      # Typed retrieval helper
-│
-└── README.md
+```mermaid
+flowchart LR
+    Browser[Website and Orb widget] --> Local[Optional browser reply handler]
+    Browser --> Puter[Puter.js chat]
+    Browser --> API[Optional same-origin retrieval API]
+    API --> Ollama[Ollama embeddings]
+    API --> Pinecone[Pinecone sample index]
+    Pinecone --> API
 ```
 
----
-
-## 🗺️ Roadmap
-
-- [x] Floating AI chat widget (Puter.js)
-- [x] Markdown + code block rendering
-- [x] Live Customizer → generated embed code (script, iFrame, React)
-- [x] Pinecone RAG toggle + index name in Customizer
-- [x] `/api/chat` route — real Pinecone retrieval
-- [x] RAG attribution badge on messages
-- [x] System prompt support
-- [x] Vanilla JS embed with full Pinecone support
-- [ ] PDF upload UI for direct indexing
-- [ ] Streaming responses
-- [ ] Multi-namespace switcher in Customizer
-- [ ] Analytics dashboard
-
----
-
-## 🤝 Contributing
-
-1. **Fork** the repository
-2. **Create** a branch — `git checkout -b feature/your-feature`
-3. **Commit** — `git commit -m 'feat: your feature'`
-4. **Push** — `git push origin feature/your-feature`
-5. **Open** a Pull Request
-
----
+The standalone preview verifies the first path. The chat and optional retrieval integrations require their respective services. For retrieval development, use a dedicated public sample index, keep keys server-side, and serve the widget and `/api/chat` on the same origin. The Next.js API supports direct Ollama and Pinecone access or a configured FastAPI backend.
 
 <div align="center">
-
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=120&color=0:9333ea,100:080612&section=footer" />
-
-*Built with Puter.js · Next.js · Tailwind CSS · Pinecone*
-
+  <hr>
+  <p>Orb · Built by <a href="https://rakshitr.co.in">Rakshit Rangarajan</a></p>
 </div>

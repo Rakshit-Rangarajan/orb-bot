@@ -4,7 +4,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Orb — AI Chat Widget · Puter.js + Pinecone RAG',
-  description: 'Drop-in AI chat widget for any website. Powered by Puter.js, trainable with Pinecone RAG. No API key needed.',
+  description: 'A drop-in web chat widget with a standalone example, Puter.js chat, and optional Pinecone retrieval.',
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
